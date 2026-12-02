@@ -142,4 +142,25 @@ P.forEach(p=>{if(!p.rem){if(p.vy>9&&!p.jf){p.jf=1;tone(300,.2,'triangle',.18,600
 const cz=pod?-RACE-45:cam.position.z-10-(np>1?2:0),base=L*Math.ceil((cz+15)/L);
 FG.forEach(f=>f.G.position.z=base-f.k*L);uT.value=performance.now()/1000;PG.visible=pod;
 _t()};
+})();(function(){
+const K='guindo_pseudo';let ps='';try{ps=localStorage.getItem(K)||''}catch(e){}
+const okp=v=>/^[\p{L}\p{N}_\- ]{2,14}$/u.test(v.trim()),cln=v=>String(v||'').replace(/[^\p{L}\p{N}_\- ]/gu,'').slice(0,14);
+const st0=document.createElement('style');st0.textContent='#reg{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(8,3,1,.96);color:var(--fg);text-align:center;padding:16px}#reg h2{margin:0;font-size:34px;color:var(--ac)}#reg p,#reg small{margin:0;font-family:system-ui,sans-serif;font-size:14px}#reg small{color:#ff8a6a;min-height:16px}#reg input{font:inherit;font-size:24px;width:12ch;text-align:center;padding:8px;border:3px solid var(--ac);background:var(--panel);color:var(--fg);border-radius:4px}#reg button{font:inherit;font-size:22px;padding:10px 28px;background:var(--ac);color:#1a0804;border:3px solid var(--ac2);border-radius:4px}#reg button:disabled{opacity:.4}#who{font-family:system-ui,sans-serif;font-size:14px;cursor:pointer;text-decoration:underline}';document.head.appendChild(st0);
+const rg=document.createElement('div');rg.id='reg';rg.innerHTML='<h2>Bienvenue, viking !</h2><p>Inscris-toi : choisis ton pseudo (obligatoire).<br>2 à 14 caractères : lettres, chiffres, espace, _ ou -</p><input id="rgi" maxlength="14" placeholder="Ton pseudo" autocomplete="off"><small id="rge"></small><button id="rgb" disabled>Valider</button>';document.body.appendChild(rg);
+const inp0=$('rgi'),btn=$('rgb'),who=document.createElement('div');who.id='who';$('mn').insertBefore(who,$('mn').firstChild);
+function paint(){who.textContent='👤 '+(ps||'?')+' (changer)'}
+function chk(){const v=inp0.value;btn.disabled=!okp(v);$('rge').textContent=v&&!okp(v)?'Pseudo invalide (2 à 14 caractères)':''}
+function showReg(){rg.style.display='flex';inp0.value=ps;chk();setTimeout(()=>inp0.focus(),60)}
+function save(){const v=inp0.value.trim();if(!okp(v))return;ps=v;try{localStorage.setItem(K,ps)}catch(e){}rg.style.display='none';paint()}
+['keydown','keyup'].forEach(e=>inp0.addEventListener(e,ev=>{ev.stopPropagation();if(e==='keydown'&&ev.key==='Enter')save()}));
+inp0.addEventListener('input',chk);btn.onclick=save;who.onclick=showReg;paint();if(!ps)showReg();
+const _s=start;start=function(n){if(!ps){showReg();return}_s(n)};
+const _en=enter;enter=function(c,h){if(!ps){showReg();return Promise.resolve()}return _en(c,h)};
+function rn(p){const pe=online&&online.room?online.room.peers().find(q=>q.peer===p.peer):null;return pe&&pe.presence&&pe.presence.n?cln(pe.presence.n):''}
+function nm(p){if(p.rem)return rn(p)||'Joueur '+(p.i+1);return p.ii===0?ps:'Joueur '+(p.i+1)}
+const pt=$('pt'),mo=new MutationObserver(()=>{mo.disconnect();let h=pt.innerHTML;P.forEach(p=>{h=h.split('Joueur '+(p.i+1)).join(nm(p))});pt.innerHTML=h;mo.observe(pt,{childList:true,subtree:true})});mo.observe(pt,{childList:true,subtree:true});
+const _t=tick;tick=function(){
+if(online&&online.room&&!online.room.__w){try{const r=online.room,pr=r.presence;r.presence=function(o){o.n=ps;return pr.call(r,o)};r.__w=1}catch(e){}}
+P.forEach(p=>{const s=document.querySelector('#b'+p.i+' span'),t=nm(p).slice(0,10);if(s&&s.textContent!==t)s.textContent=t});
+_t()};
 })();
