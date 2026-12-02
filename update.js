@@ -100,4 +100,46 @@ _tick();
 updScn(st==='podium'?PZ:cam.position.z-10-(np>1?2:0),PT);
 if(st==='podium')podCam(dt)};
 reset(1);
+})();(function(){
+const T=THREE,L=308;
+let AC=null,M,eg,cg,nz,eng,mute=false;
+try{AC=new(window.AudioContext||window.webkitAudioContext)();M=AC.createGain();M.gain.value=.6;M.connect(AC.destination);
+eng=AC.createOscillator();const ef=AC.createBiquadFilter();eg=AC.createGain();eng.type='sawtooth';ef.type='lowpass';ef.frequency.value=700;eg.gain.value=0;eng.connect(ef);ef.connect(eg);eg.connect(M);eng.start();
+const nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+nz=()=>{const s=AC.createBufferSource();s.buffer=nb;s.loop=true;return s};
+const cn=nz(),cf=AC.createBiquadFilter();cf.type='bandpass';cf.frequency.value=900;cf.Q.value=.6;cg=AC.createGain();cg.gain.value=0;cn.connect(cf);cf.connect(cg);cg.connect(M);cn.start();
+const lf=AC.createOscillator(),lg=AC.createGain();lf.frequency.value=.45;lg.gain.value=.03;lf.connect(lg);lg.connect(cg.gain);lf.start()}catch(e){AC=null}
+function tone(f,d,ty,v,f2){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.type=ty||'sine';o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(v||.2,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(M);o.start();o.stop(n+d)}
+function burst(d,f,v){if(!AC)return;const s=nz(),b=AC.createBiquadFilter(),g=AC.createGain(),n=AC.currentTime;b.type='lowpass';b.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);s.connect(b);b.connect(g);g.connect(M);s.start();s.stop(n+d)}
+['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,()=>{if(AC&&AC.state!=='running')AC.resume()},{passive:true}));
+const mb=document.createElement('button');mb.textContent='🔊';mb.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:5;width:44px;height:44px;border-radius:50%;border:2px solid var(--ac);background:var(--panel);color:var(--fg);font-size:20px;padding:0';
+mb.onclick=()=>{mute=!mute;if(AC)M.gain.value=mute?0:.6;mb.textContent=mute?'🔇':'🔊'};document.body.appendChild(mb);
+const _boom=boom;boom=function(x,z,n){_boom(x,z,n);if(n>=10)burst(.5,n>=16?500:900,n>=30?.6:.35)};
+const _strike=strike;strike=function(p){_strike(p);if(!p.rem)burst(.18,2500,.25)};
+const _hurt=hurt;hurt=function(p,d){_hurt(p,d);if(d>0&&!p.rem)tone(120,.25,'square',.25,50)};
+function flagTex(){const c=document.createElement('canvas');c.width=150;c.height=100;const x=c.getContext('2d');x.fillStyle='#00853f';x.fillRect(0,0,50,100);x.fillStyle='#fdef42';x.fillRect(50,0,50,100);x.fillStyle='#e31b23';x.fillRect(100,0,50,100);
+x.fillStyle='#00853f';x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?8:20;x[i?'lineTo':'moveTo'](75+Math.cos(a)*r,50+Math.sin(a)*r)}x.closePath();x.fill();return new T.CanvasTexture(c)}
+const fT=flagTex(),uT={value:0},fm=new T.MeshBasicMaterial({map:fT,side:T.DoubleSide});
+fm.onBeforeCompile=sh=>{sh.uniforms.uT=uT;sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=vec3(position);transformed.y+=sin(position.x*9.0+uT*6.0+instanceMatrix[3].z)*0.05;')};
+const FG=[],pg=new T.CylinderGeometry(.03,.03,1.7,5),pm=new T.MeshBasicMaterial({color:0xcccccc}),fg=new T.PlaneGeometry(.75,.5,6,1),Mx=new T.Matrix4(),q=new T.Quaternion(),eu=new T.Euler();
+for(const s of[-1,1])for(let k=0;k<2;k++){const G=new T.Group(),N=70,pi=new T.InstancedMesh(pg,pm,N),fi=new T.InstancedMesh(fg,fm,N);pi.frustumCulled=fi.frustumCulled=false;
+for(let i=0;i<N;i++){const r=Math.random()*3|0,x=s*(13+r*2.2+R(-.8,.8)),by=1.4*(r+1),z=-Math.random()*L;
+Mx.makeTranslation(x,by+.85,z);pi.setMatrixAt(i,Mx);
+q.setFromEuler(eu.set(0,-s*Math.PI/2,0));Mx.compose(new T.Vector3(x,by+1.5,z+.38),q,new T.Vector3(1,1,1));fi.setMatrixAt(i,Mx)}
+G.add(pi,fi);sc.add(G);FG.push({G,k})}
+const PG=new T.Group();[-1,1].forEach(s=>{const pl=new T.Mesh(new T.CylinderGeometry(.06,.06,5,6),pm);pl.position.set(s*5.4,2.5,-.6);PG.add(pl);const fl=new T.Mesh(new T.PlaneGeometry(2.2,1.46),new T.MeshBasicMaterial({map:fT,side:T.DoubleSide}));fl.position.set(s*6.5,4.2,-.6);PG.add(fl)});
+PG.position.z=-RACE-45;PG.visible=false;sc.add(PG);
+let lastC=4,podF=0;const _t=tick;
+tick=function(){const pod=st==='podium';
+if(AC){const me=P.find(p=>!p.rem)||P[0],play=st==='play'&&cdv<=0&&me&&me.alive,tn=AC.currentTime;
+eg.gain.setTargetAtTime(play?.05+(me.bs?.035:0):(st==='play'?.025:0),tn,.12);
+eng.frequency.setTargetAtTime(play?55+me.spd*1.7+(me.bs?22:0):42,tn,.12);
+const near=me?Math.max(0,1-Math.max(0,me.z+RACE)/400):0;
+cg.gain.setTargetAtTime(st==='menu'||st==='over'?0:pod?.2:.05+.1*near,tn,.3);
+if(st==='play'){const c=Math.ceil(cdv);if(c!==lastC){if(c>0&&c<=3)tone(440,.2,'sine',.3);else if(c===0&&lastC>0)tone(880,.5,'sine',.35);lastC=c}}else lastC=4;
+if(pod&&!podF){podF=1;[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.6,'triangle',.25),i*180));burst(2,5000,.25)}if(!pod)podF=0;
+P.forEach(p=>{if(!p.rem){if(p.vy>9&&!p.jf){p.jf=1;tone(300,.2,'triangle',.18,600)}if(p.y<=.01)p.jf=0}})}
+const cz=pod?-RACE-45:cam.position.z-10-(np>1?2:0),base=L*Math.ceil((cz+15)/L);
+FG.forEach(f=>f.G.position.z=base-f.k*L);uT.value=performance.now()/1000;PG.visible=pod;
+_t()};
 })();
