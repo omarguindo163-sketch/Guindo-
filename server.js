@@ -2,8 +2,8 @@ const http=require('http'),fs=require('fs'),path=require('path'),{WebSocketServe
 const PORT=process.env.PORT||3000,root=fs.existsSync(path.join(__dirname,'public'))?path.join(__dirname,'public'):__dirname,rooms=new Map();
 const types={'.html':'text/html; charset=utf-8','.png':'image/png','.json':'application/json','.js':'text/javascript'};
 const srv=http.createServer((q,s)=>{let f=decodeURIComponent(q.url.split('?')[0]);if(f==='/health'){s.end('ok');return}
-if(f==='/')f='/index.html';const p=path.join(root,f);if(!p.startsWith(root)||!['.html','.png'].includes(path.extname(p))){s.writeHead(404);s.end('404');return}
-fs.readFile(p,(e,d)=>{if(e){s.writeHead(404);s.end('404');return}s.writeHead(200,{'Content-Type':types[path.extname(p)]||'application/octet-stream'});s.end(d)})});
+if(f==='/')f='/index.html';const p=path.join(root,f);if(!p.startsWith(root)||!(['.html','.png'].includes(path.extname(p))||path.basename(p)==='update.js')){s.writeHead(404);s.end('404');return}
+fs.readFile(p,(e,d)=>{if(e){s.writeHead(404);s.end('404');return}if(path.basename(p)==='index.html')d=Buffer.from(d.toString().replace('</body>','<script src="/update.js"></script></body>'));s.writeHead(200,{'Content-Type':types[path.extname(p)]||'application/octet-stream','Cache-Control':'no-cache'});s.end(d)})});
 const wss=new WebSocketServer({server:srv,maxPayload:8192});let nid=1;
 const send=(w,o)=>{if(w.readyState===1)w.send(JSON.stringify(o))};
 function bc(name,o,except){const r=rooms.get(name);if(!r)return;const s=JSON.stringify(o);r.forEach(w=>{if(w!==except&&w.readyState===1)w.send(s)})}
