@@ -163,4 +163,22 @@ const _t=tick;tick=function(){
 if(online&&online.room&&!online.room.__w){try{const r=online.room,pr=r.presence;r.presence=function(o){o.n=ps;return pr.call(r,o)};r.__w=1}catch(e){}}
 P.forEach(p=>{const s=document.querySelector('#b'+p.i+' span'),t=nm(p).slice(0,10);if(s&&s.textContent!==t)s.textContent=t});
 _t()};
+})();(function(){
+const LV={easy:{rs:.82,dmg:.6,sp:.55,rec:.7,drain:.6,t:'Facile : rivaux plus lents, moins d’obstacles, dégâts réduits, turbo plus long.'},normal:{rs:1,dmg:1,sp:1,rec:1,drain:1,t:'Normal : la course équilibrée.'},pro:{rs:1.14,dmg:1.5,sp:1.7,rec:1.5,drain:1.35,t:'Pro : rivaux rapides, obstacles en masse, gros dégâts, turbo court.'}};
+let cur='normal';try{const v=localStorage.getItem('guindo_level');if(LV[v])cur=v}catch(e){}
+const Dm=()=>online?LV.normal:LV[cur];
+const css=document.createElement('style');css.textContent='#lv button.sel{background:var(--ac2);outline:3px solid #fff}#lvn{font-family:system-ui,sans-serif;font-size:13px;margin:0;max-width:34ch}';document.head.appendChild(css);
+const lv=document.createElement('div');lv.id='lv';lv.className='row';lv.innerHTML='<button data-l="easy">Facile</button><button data-l="normal">Normal</button><button data-l="pro">Pro</button>';
+const ln=document.createElement('p');ln.id='lvn';$('mn').insertBefore(ln,$('msg'));$('mn').insertBefore(lv,ln);
+function paint(){lv.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.l===cur));ln.textContent=LV[cur].t+(online?'':' (En ligne : toujours Normal.)')}
+lv.querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=b.dataset.l;try{localStorage.setItem('guindo_level',cur)}catch(e){}paint()});paint();
+const _sr=spawnRacer;spawnRacer=function(i){_sr(i);const e=foes[foes.length-1];e.s*=Dm().rs};
+const _sf=spawnFoe;spawnFoe=function(b){_sf(b);const e=foes[foes.length-1];e.s*=Dm().rs};
+const _h=hurt;hurt=function(p,d){_h(p,p.rem?d:d*Dm().dmg)};
+let tl=performance.now();const _t=tick;
+tick=function(){const n=performance.now(),dt=Math.min((n-tl)/1000,.05);tl=n;
+if(st==='play'&&cdv<=0){const D=Dm(),k=D.sp-1;bt-=dt*k;et-=dt*k;ce-=dt*k;
+foes.forEach(e=>{if(e.r&&e.stun>0)e.stun=Math.max(0,e.stun-dt*(D.rec-1))});
+P.forEach(p=>{if(!p.rem&&p.bs)p.en=Math.max(0,Math.min(100,p.en+dt*32*(1-D.drain)))})}
+_t()};
 })();
