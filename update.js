@@ -215,4 +215,62 @@ sky.position.copy(cam.position);sunS.position.set(cam.position.x+70,cam.position
 cl.forEach(s=>{s.userData.o.x+=dt*.8;s.position.copy(cam.position).add(s.userData.o)});
 sl.style.opacity=(me&&me.bs&&st==='play')?.7:0;
 _t()};
+})();(function(){
+const T=THREE,LS=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},SV=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let fsTry=0;
+async function goL(){try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)await d.requestFullscreen({navigationUI:'hide'})}catch(e){}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}}
+addEventListener('pointerdown',()=>{if(!document.fullscreenElement&&fsTry++<4)goL()});
+const rot=$('rot');rot.style.flexDirection='column';rot.innerHTML='<div style="font-size:28px;margin-bottom:14px;color:var(--ac)">Guindo : Iron Valhalla</div><button id="rotb" style="font:inherit;font-size:22px;padding:12px 24px;background:var(--ac);color:#1a0804;border:3px solid var(--ac2);border-radius:4px">▶ Toucher pour jouer</button><div style="font-family:system-ui,sans-serif;font-size:14px;margin-top:14px">Le jeu passe en paysage tout seul. Sinon, tourne ton téléphone.</div>';$('rotb').onclick=goL;
+const css=document.createElement('style');css.textContent='#ov{background:linear-gradient(90deg,rgba(8,3,1,.94) 0,rgba(8,3,1,.82) 42%,rgba(8,3,1,0) 100%);justify-content:flex-start;padding:10px 4vw;overflow:hidden}#mn{width:min(48%,430px);align-items:flex-start;text-align:left;overflow:auto;max-height:100%;gap:8px;touch-action:pan-y}.logo{font-size:clamp(32px,12vh,64px);line-height:.9;margin:0;color:var(--ac);text-shadow:0 4px 0 #000,0 0 24px rgba(255,106,26,.5);letter-spacing:.04em}.logo small{display:block;font-size:.34em;color:var(--ac2);letter-spacing:.3em}.pnl{display:none;flex-direction:column;gap:8px;align-items:flex-start;width:100%}.pnl.on{display:flex}.pnl .row{justify-content:flex-start}.big{width:100%;font:inherit;font-size:clamp(17px,5.5vh,24px);padding:9px 18px;text-align:left;background:linear-gradient(90deg,var(--ac),#c2410c);color:#fff;border:0;border-left:6px solid var(--ac2);clip-path:polygon(0 0,100% 0,96% 100%,0 100%);text-shadow:0 2px 0 rgba(0,0,0,.4)}.big.alt{background:linear-gradient(90deg,#2d2d38,#15151c)}.bk{font:inherit;background:none;border:0;color:var(--fg);font-size:16px;text-decoration:underline;padding:4px 0}.row button.sel{background:var(--ac2);outline:3px solid #fff}.pnl .row button,.pnl>button:not(.big):not(.bk){font:inherit;font-size:15px;padding:6px 12px;background:var(--ac);color:#1a0804;border:3px solid var(--ac2);border-radius:4px}';document.head.appendChild(css);
+const mn=$('mn'),helpP=[...mn.querySelectorAll('p')].find(p=>p.textContent.indexOf('Manette :')===0);
+const logo=document.createElement('div');logo.className='logo';logo.innerHTML='GUINDO<small>IRON VALHALLA</small>';mn.insertBefore(logo,mn.firstChild);
+const pn={},mkp=id=>{const d=document.createElement('div');d.className='pnl';mn.appendChild(d);pn[id]=d;return d};
+const home=mkp('home'),play=mkp('play'),onl=mkp('onl'),set=mkp('set');
+function show(id){for(const k in pn)pn[k].classList.toggle('on',k===id)}
+const big=(t,c,f)=>{const b=document.createElement('button');b.className='big '+(c||'');b.textContent=t;b.onclick=f;return b},bk=()=>{const b=document.createElement('button');b.className='bk';b.textContent='← Retour';b.onclick=()=>show('home');return b},lb=t=>{const d=document.createElement('div');d.textContent=t;d.style.cssText='font-size:15px;color:var(--ac2);letter-spacing:.06em';return d};
+const offl=document.createElement('p');offl.textContent='📴 Hors ligne : tout marche sauf le multijoueur.';offl.style.display='none';
+[$('msg'),big('▶  JOUER','',()=>show('play')),big('🌐  EN LIGNE','alt',()=>{show('onl');refreshNet()}),big('⚙  RÉGLAGES','alt',()=>show('set')),offl,$('who'),$('pads')].filter(Boolean).forEach(e=>home.appendChild(e));
+[$('g1').parentNode,bk()].forEach(e=>play.appendChild(e));
+[$('mk').parentNode,$('lob'),bk()].filter(Boolean).forEach(e=>onl.appendChild(e));
+const CAMS=['Arrière','Conducteur','Large'],QS=[['auto','Auto'],['max','Max'],['eco','Éco']];
+let cm=+LS('guindo_cam',0)||0,q=LS('guindo_q','auto'),fpsEl=null;
+const cr=document.createElement('div');cr.className='row';CAMS.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>setCam(i);cr.appendChild(b)});
+const qr=document.createElement('div');qr.className='row';QS.forEach(a=>{const b=document.createElement('button');b.textContent=a[1];b.onclick=()=>setQ(a[0]);qr.appendChild(b)});
+const fb=document.createElement('button');fb.textContent='FPS : non';fb.onclick=()=>{if(fpsEl){fpsEl.remove();fpsEl=null;fb.textContent='FPS : non'}else{fpsEl=document.createElement('div');fpsEl.style.cssText='position:fixed;left:8px;bottom:6px;z-index:5;font:12px monospace;color:#fff;text-shadow:0 1px 0 #000';document.body.appendChild(fpsEl);fb.textContent='FPS : oui'}};
+[$('lv')?lb('Niveau'):null,$('lv'),$('lvn'),lb('Caméra (en jeu : bouton 📷, touche C ou LB)'),cr,lb('Qualité'),qr,fb,$('who'),helpP,bk()].filter(Boolean).forEach(e=>set.appendChild(e));
+const camB=document.createElement('button');camB.style.cssText='position:fixed;left:calc(50% + 30px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:5;height:44px;border-radius:22px;padding:0 12px;border:2px solid var(--ac);background:var(--panel);color:var(--fg);font:inherit;font-size:14px';camB.onclick=()=>setCam((cm+1)%3);document.body.appendChild(camB);
+function paint(){[...cr.children].forEach((b,i)=>b.classList.toggle('sel',i===cm));[...qr.children].forEach((b,i)=>b.classList.toggle('sel',QS[i][0]===q));camB.textContent='📷 '+CAMS[cm]}
+function setCam(i){cm=i;SV('guindo_cam',i);cam.up.set(0,1,0);paint()}
+let pr=1;const mxp=()=>Math.min(devicePixelRatio,2);
+function setPR(v){pr=Math.max(.6,Math.min(v,mxp()));ren.setPixelRatio(pr);rs()}
+function setQ(v){q=v;SV('guindo_q',v);setPR(v==='max'?mxp():v==='eco'?.75:Math.min(devicePixelRatio,1.5));paint()}
+setQ(q);show('home');
+addEventListener('keydown',e=>{if(e.code==='KeyC'&&!e.repeat&&document.activeElement.tagName!=='INPUT')setCam((cm+1)%3)});
+const _o=over;over=function(m){_o(m);show('home')};
+function refreshNet(){const on=navigator.onLine;['mk','jn'].forEach(i=>{const b=$(i);if(b){b.disabled=!on;b.style.opacity=on?'':'.4'}});offl.style.display=on?'none':'block';if(!on&&$('lt')){$('lob').style.display='block';$('lt').textContent='Hors ligne : le multijoueur est indisponible.'}}
+addEventListener('online',refreshNet);addEventListener('offline',refreshNet);refreshNet();
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('/sw.js').catch(()=>{})}catch(e){}
+let tt=0;const _r=ren.render.bind(ren);
+ren.render=function(s,c){if(c===cam){try{adj()}catch(e){}}_r(s,c)};
+function adj(){const me=P.find(p=>!p.rem);
+if(st==='menu'||st==='over'){const b=P[0];if(!b)return;b.g.visible=true;const a=tt*.35,r=6.2,fx=-Math.sin(a),fz=-Math.cos(a);cam.position.set(b.x+Math.sin(a)*r,1.5+Math.sin(tt*.2)*.3,b.z+Math.cos(a)*r);cam.up.set(0,1,0);cam.lookAt(b.x+fz*1.9,1.1,b.z-fx*1.9);return}
+if(st!=='play'||!me)return;
+const v=me._v||(me._v=me.g.children.find(c=>c.userData&&c.userData.arms));
+if(cm===1&&me.alive){if(v)v.visible=false;const ln=-me.vx*.02;cam.position.set(me.x,me.y+1.98,me.z+.3);cam.up.set(Math.sin(ln),Math.cos(ln),0);cam.lookAt(me.x+me.vx*.04,me.y+1.5,me.z-25);cam.fov+=26;cam.updateProjectionMatrix()}
+else{if(v)v.visible=true;cam.up.set(0,1,0);if(cm===2){cam.position.set(me.x*.5,9,me.z+17);cam.lookAt(me.x*.5,0,me.z-22)}}}
+const pc=document.createElement('canvas');pc.width=pc.height=64;{const x=pc.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)}
+const pTx=new T.CanvasTexture(pc),pf=[];
+function fire(x,y,z){if(pf.length>60)return;const s=new T.Sprite(new T.SpriteMaterial({map:pTx,color:0xff8a20,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.8}));s.position.set(x,y,z);s.scale.setScalar(.9);sc.add(s);pf.push({s,t:0})}
+let tl=performance.now(),acc=0,fc=0,lowT=0,hiT=0,mv0,lbv=0,env0=null;const _t=tick;
+tick=function(){const n=performance.now(),raw=(n-tl)/1000,dt=Math.min(raw,.05);tl=n;tt+=dt;
+acc+=raw;fc++;if(acc>=.5){const f=fc/acc;if(fpsEl)fpsEl.textContent=Math.round(f)+' FPS';
+if(q==='auto'&&st==='play'){if(f<54){lowT+=acc;hiT=0;if(lowT>=1){lowT=0;if(pr>.62)setPR(pr-.12);else if(f<46&&sc.environment){env0=sc.environment;sc.environment=null}}}else if(f>=58.5){hiT+=acc;lowT=0;if(hiT>=6){hiT=0;if(pr<Math.min(devicePixelRatio,1.5))setPR(pr+.1)}}}acc=0;fc=0}
+const m=st==='menu'||st==='over';if(m!==mv0){mv0=m;['hud','ctl','pg'].forEach(i=>{const e=$(i);if(e)e.style.visibility=m?'hidden':''})}
+camB.style.display=st==='play'?'':'none';
+const gp=navigator.getGamepads?navigator.getGamepads():[];let lb4=0;for(const g of gp)if(g&&g.connected&&g.buttons[4]&&g.buttons[4].pressed)lb4=1;if(lb4&&!lbv)setCam((cm+1)%3);lbv=lb4;
+if(st==='play'&&cdv<=0)foes.forEach(e=>{if(!e.r)return;if(!e.s0)e.s0=e.s;e.tc=(e.tc==null?R(2,5):e.tc)-dt;
+if(e.tb>0){e.tb-=dt;if(e.stun>0)e.tb=0}else if(e.tc<=0&&!(e.stun>0)){e.tb=R(1,1.8);const L=LS('guindo_level','normal');e.tc=L==='pro'?R(3,6):L==='easy'?R(10,14):R(5,9)}
+e.s=e.s0*(e.tb>0?1.3:1);if(e.tb>0){e.fT=(e.fT||0)-dt;if(e.fT<=0){e.fT=.04;fire(e.x+R(-.2,.2),.55,e.z+1.7)}}});
+for(let i=pf.length-1;i>=0;i--){const o=pf[i];o.t+=dt;if(o.t>=.25){sc.remove(o.s);o.s.material.dispose();pf.splice(i,1);continue}o.s.scale.setScalar(.9*(1+o.t*4));o.s.material.opacity=.8*(1-o.t/.25)}
+_t()};
 })();
