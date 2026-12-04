@@ -351,4 +351,20 @@ const og='🪙 '+S.og+' OG';if(ogv.textContent!==og){ogv.textContent=og;wl.textC
 if(st==='play')aw=0;
 if(lastSt==='play'&&(st==='podium'||st==='over')&&!aw){aw=1;const g=award();toast('+'+g+' OG');if(st==='over')$('msg').textContent+=' +'+g+' OG';else{const pt=$('pt');if(pt)pt.innerHTML+='<br><b>+'+g+' OG</b>'}}
 lastSt=st;_t()};
+})();(function(){
+const H='8c970d2e1baa6c34e00f1bef6062c13eb0ddaefe29d306dfd36cf1f728736fea';
+const lg=document.querySelector('#mn .logo');
+const box=document.createElement('div');box.style.cssText='position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:rgba(8,3,1,.96);color:var(--fg);text-align:center';
+box.innerHTML='<div style="font-size:26px;color:var(--ac)">Mode développeur</div><input id="dvc" type="password" placeholder="Code secret" autocomplete="off" style="font:inherit;font-size:20px;width:16ch;text-align:center;padding:8px;border:3px solid var(--ac);background:var(--panel);color:var(--fg);border-radius:4px"><small id="dvm" style="min-height:16px;font-family:system-ui,sans-serif"></small><div class="row"><button id="dvo">Activer</button><button id="dvx">Annuler</button></div>';
+document.body.appendChild(box);
+['keydown','keyup'].forEach(e=>$('dvc').addEventListener(e,ev=>ev.stopPropagation()));
+async function sh(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+$('dvx').onclick=()=>{box.style.display='none'};
+$('dvo').onclick=async()=>{const m=$('dvm');let ps='';try{ps=(localStorage.getItem('guindo_pseudo')||'').toLowerCase()}catch(e){}
+if(ps!=='oumar_gold'){m.textContent='Mets d’abord le pseudo oumar_gold.';return}
+let ok=false;try{ok=(await sh($('dvc').value.trim()))===H}catch(e){}
+if(!ok){m.textContent='Code incorrect.';return}
+try{const x=JSON.parse(localStorage.getItem('guindo_shop')||'null')||{own:{b:[0],v:[0],o:[0]},eq:{b:0,v:0,o:0}};x.og=Math.max(x.og||0,1000000);localStorage.setItem('guindo_shop',JSON.stringify(x))}catch(e){}
+m.textContent='Solde mis à 1 000 000 OG !';setTimeout(()=>location.reload(),900)};
+let n=0,t0=0;if(lg)lg.addEventListener('click',()=>{const t=Date.now();if(t-t0>3000)n=0;t0=t;if(++n>=5){n=0;$('dvc').value='';$('dvm').textContent='';box.style.display='flex'}});
 })();
