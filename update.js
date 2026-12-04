@@ -367,4 +367,7 @@ if(!ok){m.textContent='Code incorrect.';return}
 try{const x=JSON.parse(localStorage.getItem('guindo_shop')||'null')||{own:{b:[0],v:[0],o:[0]},eq:{b:0,v:0,o:0}};x.og=Math.max(x.og||0,1000000);localStorage.setItem('guindo_shop',JSON.stringify(x))}catch(e){}
 m.textContent='Solde mis à 1 000 000 OG !';setTimeout(()=>location.reload(),900)};
 let n=0,t0=0;if(lg)lg.addEventListener('click',()=>{const t=Date.now();if(t-t0>3000)n=0;t0=t;if(++n>=5){n=0;$('dvc').value='';$('dvm').textContent='';box.style.display='flex'}});
+})();(function(){
+function fix(g){if(g._h)return;const v=g.children.find(c=>c.userData&&c.userData.arms);if(!v)return;g._h=1;v.position.set(0,.34,.4);v.rotation.x=-.4;v.userData.arms.forEach((a,i)=>{a.rotation.x=1.7;a.rotation.z=i?.2:-.2})}
+const _t=tick;tick=function(){P.forEach(p=>fix(p.g));foes.forEach(e=>fix(e.g));_t()};
 })();
